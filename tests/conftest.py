@@ -29,10 +29,25 @@ def engine(tmp_path):
         "output_file": output_file,
     }
 
-    for p in (ingest, logger):
+    # Signal both daemons in parallel, wait for exit, and fail on unclean shutdowns.
+    processes = (("ingest", ingest), ("logger", logger))
+
+    for _, p in processes:
         if p.poll() is None:
             p.send_signal(signal.SIGTERM)
-            try:
-                p.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                p.kill()
+
+    errors = []
+    for name, p in processes:
+        try:
+            return_code = p.wait(timeout=2)
+            if return_code != 0:
+                errors.append(f"{name} (pid={p.pid}) exited with code {return_code}")
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.wait()
+            errors.append(
+                f"{name} (pid={p.pid}) failed to shut down gracefully on SIGTERM"
+            )
+
+    if errors:
+        pytest.fail("\n".join(errors))
