@@ -1,6 +1,6 @@
 # concurrent-log-engine
 
-A concurrent log processing engine written in modern C++20. It runs as two cooperating daemons connected through POSIX message queue IPC.
+A concurrent log processing engine written in modern C++20. It runs as two cooperating daemons connected through POSIX message queue IPC, tested with a Python pytest suite under ASan/UBSan and TSan.
 
 ## What it does
 
@@ -75,6 +75,29 @@ Both flags are optional (omitting them falls back to `output.log` and `input_fil
 | Both | `-h, --help` | — | Print usage information and exit |
 
 Operational note: if `log_sink_daemon` is restarted, also restart `log_processor_daemon` so both processes reattach to the same message queue instance.
+
+## Testing
+
+The `tests/` directory contains a `pytest` suite that launches both daemons in isolated temporary directories to test filtering, shutdown behavior, and stress cases.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r tests/requirements.txt
+pytest -v
+```
+
+### Sanitizer Builds
+
+The same suite can run against ASan/UBSan and TSan builds using `BUILD_DIR`:
+
+```bash
+cmake -B build-asan -DENABLE_ASAN=ON && cmake --build build-asan
+BUILD_DIR=build-asan pytest -v
+
+cmake -B build-tsan -DENABLE_TSAN=ON && cmake --build build-tsan
+BUILD_DIR=build-tsan TSAN_OPTIONS="halt_on_error=1" setarch $(uname -m) -R pytest -v
+```
 
 ---
 
