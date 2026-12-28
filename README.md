@@ -1,5 +1,7 @@
 # concurrent-log-engine
 
+[![CI](https://github.com/AbdallahKhat/concurrent-log-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdallahKhat/concurrent-log-engine/actions/workflows/ci.yml)
+
 A concurrent log processing engine written in modern C++20. It runs as two cooperating daemons connected through POSIX message queue IPC, tested with a Python pytest suite under ASan/UBSan and TSan.
 
 ## What it does
