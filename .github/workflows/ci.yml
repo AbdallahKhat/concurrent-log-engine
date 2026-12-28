@@ -11,7 +11,24 @@ permissions:
 
 jobs:
   build-and-test:
+    name: build-and-test (${{matrix.name}})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Default
+            build_dir: build
+            cmake_flags: ""
+            test_cmd: pytest -v
+          - name: ASan/UBSan
+            build_dir: build-asan
+            cmake_flags: -DENABLE_ASAN=ON
+            test_cmd: pytest -v
+          - name: TSan
+            build_dir: build-tsan
+            cmake_flags: -DENABLE_TSAN=ON
+            test_cmd: TSAN_OPTIONS="halt_on_error=1" setarch $(uname -m) -R pytest -v
 
     steps:
       - name: Checkout repository
@@ -28,7 +45,9 @@ jobs:
         run: pip install -r tests/requirements.txt
 
       - name: Configure and build
-        run: cmake -S . -B build && cmake --build build --parallel
+        run: cmake -S . -B ${{matrix.build_dir}} ${{matrix.cmake_flags}} && cmake --build ${{matrix.build_dir}} --parallel
 
       - name: Run tests
-        run: pytest -v
+        env:
+          BUILD_DIR: ${{matrix.build_dir}}
+        run: ${{matrix.test_cmd}}
