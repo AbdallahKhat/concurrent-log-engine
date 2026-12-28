@@ -1,4 +1,5 @@
 #include "log_analyzer.hpp"
+#include <array>
 #include <iostream>
 
 namespace
@@ -38,5 +39,5 @@ void LogAnalyzer::operator()(std::stop_token st)
     }
 
     // Graceful shutdown sequence when stop token is triggered
-    std::cerr << "[LogAnalyzer] Stop token received. shutting down.\n";;
+    std::cerr << "[LogAnalyzer] Stop token received. shutting down.\n";
 }
